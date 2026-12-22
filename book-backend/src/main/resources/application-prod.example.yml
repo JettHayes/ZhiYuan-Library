@@ -1,0 +1,41 @@
+# ===================================================================
+# application-prod.example.yml - 生产环境配置模板（全环境变量驱动，适配 Docker / 1Panel）
+# 作用: 所有敏感凭据与容器拓扑参数均通过 ${ENV_VAR:default} 从环境变量注入，不在 JAR 内保存明文密钥。
+# 使用说明: 复制为 application-prod.yml 打包部署，并在容器环境变量中注入各项凭据。
+# ===================================================================
+spring:
+  datasource:                         # 生产环境 MySQL 连接配置
+    driver-class-name: com.mysql.cj.jdbc.Driver   # MySQL 驱动类
+    url: "jdbc:mysql://${DB_HOST:MySQL}:${DB_PORT:3306}/${DB_NAME:zhiyuan_library}?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true" # 数据库连接 URL
+    username: ${DB_USERNAME:root}     # 数据库登录用户名
+    password: ${DB_PASSWORD:}         # 生产环境必填：数据库密码
+  data:
+    redis:                            # 生产环境 Redis 连接配置
+      host: ${REDIS_HOST:Redis}       # Redis 容器名或主机地址
+      port: ${REDIS_PORT:6379}        # Redis 监听端口
+      password: ${REDIS_PASSWORD:}    # Redis 访问密码（未设置可留空）
+
+jwt:
+  secret: ${JWT_SECRET:}              # 生产环境必填：至少 32 字节高熵随机密钥
+
+cors:
+  allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:}  # 生产环境必填：允许跨域的前端正式域名（逗号分隔）
+
+logging:
+  file:
+    name: ${LOG_FILE_PATH:/opt/zhiyuan-library/logs/app.log}  # 生产日志文件落盘路径
+  logback:
+    rollingpolicy:
+      file-name-pattern: ${LOG_FILE_PATTERN:/opt/zhiyuan-library/logs/app.%d{yyyy-MM-dd}.%i.log}  # 归档日志命名模式
+      max-file-size: 50MB             # 单个日志文件切割上限
+      max-history: 30                 # 历史日志保留天数
+      total-size-cap: 2GB             # 归档日志总磁盘占用上限
+
+springdoc:
+  swagger-ui:
+    enabled: false                    # 生产环境关闭 Swagger UI
+  api-docs:
+    enabled: false                    # 生产环境关闭 OpenAPI JSON 端点
+
+knife4j:
+  enable: false                       # 生产环境关闭 Knife4j 文档页面

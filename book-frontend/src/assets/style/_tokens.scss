@@ -1,0 +1,202 @@
+// ========================================
+// Design Tokens - 全局唯一真相源
+// ========================================
+
+// === 色彩体系 ===
+// 「晴空 Arc」体系：天蓝 / 冰青 / 淡靛弥散渐变为底，悬浮白卡承载内容，弧光蓝为强调色。
+$color-primary: #2B6CF6;          // 弧光蓝 - 品牌主色
+$color-primary-light: #4F8BFF;    // 亮蓝 - 悬停/交互
+$color-primary-lighter: #EAF2FF;  // 冰蓝薄纱 - 背景着色
+$color-primary-dark: #1E54D8;     // 深蓝 - 按下/激活
+
+$color-accent: #06B6D4;           // 冰青 - 装饰、次级强调
+$color-accent-light: #E6FAFD;
+$color-lavender: #818CF8;         // 淡靛蓝 - 第三强调色（变量名沿用，保持引用稳定）
+
+$color-success: #0F9F6E;          // 薄荷绿
+$color-warning: #E38A0E;          // 暖杏
+$color-danger: #E11D48;           // 玫瑰红
+
+$color-text-primary: #0F1B33;     // 深海墨蓝 - 最高可读性
+$color-text-secondary: #4A5878;   // 灰蓝
+$color-text-tertiary: #8C99B5;    // 浅灰蓝
+$color-text-inverse: #FFFFFF;
+
+$color-bg-page: #EEF4FF;          // 冰蓝基底（渐变底色）
+$color-bg-card: #FFFFFF;          // 悬浮白卡
+$color-bg-subtle: #EDF2FB;        // 淡蓝分区
+$color-border: #D3E0F7;           // 柔蓝边框
+$color-border-light: #E4ECFA;
+
+// 侧边栏（Arc：浅色半透明，直接覆盖在页面渐变上）
+$color-sidebar-bg: rgba(255, 255, 255, 0.42);
+$color-sidebar-bg-light: rgba(255, 255, 255, 0.28);
+$color-sidebar-text: #4A5878;
+$color-sidebar-text-active: #0F1B33;
+$color-sidebar-hover: rgba(43, 108, 246, 0.08);
+$color-sidebar-active: rgba(43, 108, 246, 0.12);
+
+// 页面弥散渐变（浅色）：左上天蓝、右上冰青、右下淡靛、左下浅蓝
+$page-gradient:
+  radial-gradient(70vw 60vh at 0% 0%, rgba(191, 219, 254, 0.7), transparent 70%),
+  radial-gradient(60vw 55vh at 100% 0%, rgba(165, 243, 252, 0.5), transparent 70%),
+  radial-gradient(65vw 60vh at 100% 100%, rgba(199, 210, 254, 0.6), transparent 70%),
+  radial-gradient(55vw 55vh at 0% 100%, rgba(219, 234, 254, 0.7), transparent 70%),
+  linear-gradient(160deg, #F0F6FF 0%, #EEF8FC 50%, #EFF1FF 100%);
+
+// 图表色板（浅色）
+$chart-1: #2B6CF6;
+$chart-2: #06B6D4;
+$chart-3: #818CF8;
+$chart-4: #10B981;
+$chart-5: #F59E0B;
+$chart-6: #FB7185;
+
+// === 圆角 ===
+$radius-xs: 6px;
+$radius-sm: 10px;
+$radius-md: 12px;
+$radius-lg: 20px;
+$radius-xl: 24px;
+$radius-full: 9999px;
+$radius-mobile-card: 16px;
+
+// === 阴影（3 级递进，带蓝调的柔和投影） ===
+$shadow-sm: 0 1px 3px rgba(20, 45, 110, 0.06), 0 1px 2px rgba(20, 45, 110, 0.04);
+$shadow-md: 0 6px 16px rgba(30, 64, 140, 0.08);
+$shadow-lg: 0 12px 32px rgba(30, 64, 140, 0.12);
+$shadow-xl: 0 24px 56px rgba(30, 64, 140, 0.16);
+
+// === 间距 ===
+$space-xs: 4px;
+$space-sm: 8px;
+$space-md: 16px;
+$space-lg: 24px;
+$space-xl: 40px;
+$space-2xl: 64px;
+
+// === 字体 ===
+$font-family: 'SourceHanSansCN', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-display: 'NotoSerifSC', 'Songti SC', 'STSong', 'SimSun', serif;   // 大标题、书名
+$font-numeric: 'InterVariable', 'Inter', $font-family;                    // 数字、英文标签
+$font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+// === 流式字号（移动 → 桌面） ===
+$fs-display: clamp(36px, 6vw, 72px);   // 首页主标题
+$fs-h1: clamp(28px, 3.6vw, 44px);      // 页面标题
+$fs-h2: clamp(22px, 2.4vw, 30px);      // 区块标题
+$fs-h3: clamp(18px, 1.6vw, 22px);
+
+// === 断点（移动优先，min-width） ===
+$bp-sm: 576px;    // 大屏手机
+$bp-md: 768px;    // 平板竖屏
+$bp-lg: 1024px;   // 平板横屏 / 小笔记本
+$bp-xl: 1280px;   // 桌面
+$bp-2xl: 1536px;  // 宽屏
+
+// === 容器 ===
+$container-max: 1280px;
+$container-wide: 1440px;
+
+// === 层级 ===
+$z-base: 1;
+$z-sticky: 100;
+$z-nav: 1000;
+$z-tabbar: 1000;
+$z-drawer: 2000;
+$z-overlay: 3000;
+$z-toast: 4000;
+
+// === 字号 ===
+$text-xs: 12px;
+$text-sm: 13px;
+$text-base: 14px;
+$text-md: 16px;
+$text-lg: 20px;
+$text-xl: 24px;
+$text-2xl: 32px;
+$text-3xl: clamp(28px, 4vw, 40px);
+
+// === 过渡 ===
+$ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+$ease-out-standard: cubic-bezier(0.22, 1, 0.36, 1); // 与 page-fade、全站克制入场统一
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+$ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$duration-fast: 0.15s;
+$duration-normal: 0.25s;
+$duration-slow: 0.4s;
+$dur-xs: 0.12s;
+$dur-sm: 0.2s;
+$dur-md: 0.36s;
+$dur-lg: 0.6s;
+$dur-xl: 0.9s;
+$motion-micro: 0.18s;
+$motion-enter: 0.38s;
+
+// ========================================
+// Runtime Theme Tokens - 运行时主题切换源值
+// ========================================
+
+// RGB 通道用于 rgba(var(--color-*-rgb), alpha) 运行时透明度组合
+$color-primary-rgb: 43, 108, 246;
+$color-accent-rgb: 6, 182, 212;
+$color-lavender-rgb: 129, 140, 248;
+$color-success-rgb: 15, 159, 110;
+$color-warning-rgb: 227, 138, 14;
+$color-danger-rgb: 225, 29, 72;
+$color-text-tertiary-rgb: 140, 153, 181;
+$color-shadow-rgb: 30, 64, 140;
+
+// 深色模式源值（与浅色一一对应：深海军蓝底 + 低亮度蓝青靛光晕 + 深蓝玻璃卡）
+$dark-color-primary: #6EA2FF;
+$dark-color-primary-light: #93BBFF;
+$dark-color-primary-dark: #4F8BFF;
+$dark-color-primary-lighter: rgba(110, 162, 255, 0.14);
+$dark-color-accent: #22D3EE;
+$dark-color-lavender: #A5B4FC;
+
+$dark-color-success: #34D399;
+$dark-color-warning: #FBBF24;
+$dark-color-danger: #FB7185;
+
+$dark-color-bg-page: #0A1020;
+$dark-color-bg-card: #131C33;
+$dark-color-bg-subtle: #1C2742;
+
+$dark-color-text-primary: #EEF3FF;
+$dark-color-text-secondary: #BDC8E2;
+$dark-color-text-tertiary: #8592B0;
+$dark-color-text-disabled: #5B6785;
+$dark-color-text-inverse: #0A1020;
+
+$dark-color-border: #283657;
+$dark-color-border-light: rgba(148, 178, 230, 0.16);
+
+$dark-color-primary-rgb: 110, 162, 255;
+$dark-color-accent-rgb: 34, 211, 238;
+$dark-color-lavender-rgb: 165, 180, 252;
+$dark-color-success-rgb: 52, 211, 153;
+$dark-color-warning-rgb: 251, 191, 36;
+$dark-color-danger-rgb: 251, 113, 133;
+$dark-color-text-tertiary-rgb: 133, 146, 176;
+$dark-color-shadow-rgb: 0, 0, 0;
+
+$dark-page-gradient:
+  radial-gradient(70vw 60vh at 0% 0%, rgba(37, 99, 235, 0.3), transparent 70%),
+  radial-gradient(60vw 55vh at 100% 0%, rgba(8, 145, 178, 0.2), transparent 70%),
+  radial-gradient(65vw 60vh at 100% 100%, rgba(79, 70, 229, 0.2), transparent 70%),
+  radial-gradient(55vw 55vh at 0% 100%, rgba(30, 64, 175, 0.18), transparent 70%),
+  linear-gradient(160deg, #0B1122 0%, #0A1424 50%, #0C1026 100%);
+
+$dark-chart-1: #6EA2FF;
+$dark-chart-2: #22D3EE;
+$dark-chart-3: #A5B4FC;
+$dark-chart-4: #34D399;
+$dark-chart-5: #FBBF24;
+$dark-chart-6: #FDA4AF;
+
+$dark-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+$dark-shadow-md: 0 6px 16px rgba(0, 0, 0, 0.32);
+$dark-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+$dark-shadow-xl: 0 24px 56px rgba(0, 0, 0, 0.48);

@@ -1,0 +1,80 @@
+# ===================================================================
+# application.yml - 全局通用配置文件
+# 作用: 定义项目基础运行参数与默认设置，包括端口、Jackson、Redis、MyBatis-Plus、JWT、CORS 与接口文档等。
+# 环境差异化配置（如数据库凭据、密钥等）请在 application-local.yml 或 application-prod.yml 中覆盖。
+# ===================================================================
+server:
+  port: 1234                          # 内嵌 Tomcat 监听端口
+  # 启用容器原生转发头处理（配合 Nginx 反向代理自动解析客户端真实 IP 与协议）
+  forward-headers-strategy: native
+  servlet:
+    context-path: /                   # 应用上下文路径
+
+spring:
+  application:
+    name: zhiyuan-library-backend     # 应用名称（用于日志和监控标识）
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}   # 默认 local，生产通过环境变量 SPRING_PROFILES_ACTIVE=prod 切换
+  jackson:
+    default-property-inclusion: non_null     # JSON 序列化时跳过 null 字段，保留空数组 [] 与空字符串 ""
+    time-zone: Asia/Shanghai                 # 统一 JSON 序列化/反序列化时区
+  data:
+    redis:
+      host: localhost                 # Redis 服务器主机地址
+      port: 6379                      # Redis 服务器监听端口
+      database: 1                     # 使用的 Redis 逻辑库编号
+  cache:
+    type: redis                       # 使用 Redis 作为 Spring Cache 底层实现
+    redis:
+      time-to-live: 30m               # 默认缓存 TTL 30 分钟
+      cache-null-values: false        # 不缓存 null 值，避免缓存穿透
+
+springdoc:
+  swagger-ui:
+    path: /api/swagger-ui.html        # Swagger UI 访问路径
+    tags-sorter: alpha                # 接口标签按字母排序
+    operations-sorter: alpha          # 接口操作按字母排序
+    enabled: true                     # 本地开发启用 Swagger UI
+  enable-spring-security: false       # 关闭 Spring Security 与 Springdoc 的默认集成
+  api-docs:
+    path: /api/v3/api-docs            # OpenAPI 规范文档访问路径
+    enabled: true                     # 本地开发启用 OpenAPI 文档生成
+  paths-to-match: /api/**             # 生成文档的接口路径匹配规则
+  packages-to-scan: com.zhiyuan.library  # 扫描生成文档的 Java 包路径
+
+knife4j:
+  enable: true                        # 本地开发启用 Knife4j 增强文档界面
+  setting:
+    language: zh_cn                   # Knife4j 界面语言
+
+mybatis-plus:
+  mapper-locations: classpath:/mapper/*.xml   # Mapper XML 文件路径
+  configuration:
+    map-underscore-to-camel-case: true        # 自动将数据库下划线字段映射为 Java 驼峰命名
+  global-config:
+    banner: false                             # 关闭启动时的控制台横幅
+
+# JWT 服务端签名密钥（留空时启动会生成临时随机密钥并告警；生产环境请通过环境变量 JWT_SECRET 注入）
+jwt:
+  secret: ${JWT_SECRET:}
+
+# CORS 允许的前端来源模式（逗号分隔，生产环境通过 CORS_ALLOWED_ORIGIN_PATTERNS 配置正式域名）
+cors:
+  allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%logger{36}] - %msg%n"  # 控制台日志输出格式
+  group:
+    app: com.zhiyuan.library                              # 应用业务代码日志分组
+    spring: org.springframework,org.springframework.boot  # Spring 框架日志分组
+    redis: org.springframework.data.redis,io.lettuce.core # Redis 客户端日志分组
+    db: org.mybatis,com.baomidou.mybatisplus,com.zaxxer.hikari  # 数据库层日志分组
+    web: org.springframework.web,org.apache.catalina      # Web 容器日志分组
+  level:
+    root: INFO                        # 全局默认根日志级别
+    app: INFO                         # 业务日志保留 INFO
+    spring: WARN                      # 调高框架级别降噪
+    redis: WARN                       # 调高 Redis 客户端级别降噪
+    db: WARN                          # 调高数据库层级别降噪
+    web: WARN                         # 调高 Web 层级别降噪

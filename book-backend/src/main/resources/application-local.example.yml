@@ -1,0 +1,22 @@
+# ===================================================================
+# application-local.example.yml - 本地开发环境配置模板
+# 作用: 定义本地运行所需的 MySQL、Redis、JWT 与 CORS 配置。
+# 使用说明: 复制本文件重命名为 application-local.yml 并填入你的本地凭据，请勿提交真实密钥。
+# ===================================================================
+spring:
+  datasource:                         # 本地开发使用的 MySQL 数据库连接配置
+    driver-class-name: com.mysql.cj.jdbc.Driver   # MySQL 数据库驱动类
+    url: "jdbc:mysql://localhost:3306/zhiyuan_library?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true" # MySQL 连接 URL
+    username: your_mysql_username     # 本地 MySQL 登录账号
+    password: your_mysql_password     # 本地 MySQL 登录密码
+  data:
+    redis:                            # 本地 Redis 连接配置
+      host: localhost                 # Redis 主机地址
+      port: 6379                      # Redis 监听端口
+      password: ""                    # Redis 密码（未设置可留空）
+
+jwt:
+  secret: "local-dev-change-me-at-least-32-chars-secret"  # 本地开发固定 JWT 密钥，避免重启后登录态失效
+
+cors:
+  allowed-origin-patterns: "http://localhost:*,http://127.0.0.1:*"  # 本地开发允许跨域的前端来源模式
