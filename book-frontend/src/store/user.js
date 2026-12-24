@@ -26,14 +26,17 @@ export const useUserStore = defineStore('user', () => {
 
   const isLoggedIn = computed(() => Boolean(token.value))
   const roleType = computed(() => userInfo.value?.roleType || '')
-  const isStaff = computed(() => roleType.value === 'ADMIN' || roleType.value === 'LIBRARIAN')
 
-  /** 写入登录信息并按 remember 策略持久化 */
-  function setUserInfo(data, remember = true) {
-    userInfo.value = { ...data }
-    token.value = data?.token || token.value
+  /** 写入登录信息并按 remember 策略持久化（未传入 remember 时沿用当前存储介质） */
+  function setUserInfo(data, remember) {
+    const nextToken = data?.token || token.value
+    const useLocal = typeof remember === 'boolean'
+      ? remember
+      : Boolean(localStorage.getItem('token') || !sessionStorage.getItem('token'))
+    userInfo.value = { ...data, ...(nextToken ? { token: nextToken } : {}) }
+    token.value = nextToken
     clearClientAuthStorage()
-    const storage = remember ? localStorage : sessionStorage
+    const storage = useLocal ? localStorage : sessionStorage
     try {
       if (token.value) storage.setItem('token', token.value)
       storage.setItem('userInfo', JSON.stringify(userInfo.value))
@@ -49,15 +52,12 @@ export const useUserStore = defineStore('user', () => {
     clearClientAuthStorage()
   }
 
-  /** 主动退出登录（通知后端吊销令牌并清空本地状态） */
+  /** 主动退出登录（通知后端吊销令牌，成功后再清空本地状态） */
   async function logout() {
-    try {
-      if (token.value) {
-        await request.post('/auth/logout', null, { showDefaultMsg: false })
-      }
-    } finally {
-      clearUserInfo()
+    if (token.value) {
+      await request.post('/auth/logout', null)
     }
+    clearUserInfo()
   }
 
   return {
@@ -65,7 +65,6 @@ export const useUserStore = defineStore('user', () => {
     userInfo,
     isLoggedIn,
     roleType,
-    isStaff,
     setUserInfo,
     clearUserInfo,
     logout

@@ -51,7 +51,7 @@ export const useThemeStore = defineStore('theme', () => {
 
   // 配色瞬时切换，不再逐元素过渡（逐元素 transition 在重页面会掉帧、卡顿）。
   // 用浏览器原生 View Transition 给整页包一层交叉淡化：它只对切换前后两张整页快照
-  // 做一次 GPU cross-fade，开销与页面元素数量无关，图书网格 / 首页等重页面也不卡。
+  // 做一次 GPU cross-fade，开销与页面元素数量无关，列表网格 / 首页等重页面也不卡。
   // 不支持该 API、页面处于后台不可见状态或用户偏好减少动效时，直接瞬时换配色。
   const runThemeTransition = value => {
     const prefersReducedMotion = window.matchMedia?.(REDUCED_MOTION_QUERY).matches

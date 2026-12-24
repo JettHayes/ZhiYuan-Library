@@ -23,11 +23,6 @@ spring:
       host: localhost                 # Redis 服务器主机地址
       port: 6379                      # Redis 服务器监听端口
       database: 1                     # 使用的 Redis 逻辑库编号
-  cache:
-    type: redis                       # 使用 Redis 作为 Spring Cache 底层实现
-    redis:
-      time-to-live: 30m               # 默认缓存 TTL 30 分钟
-      cache-null-values: false        # 不缓存 null 值，避免缓存穿透
 
 springdoc:
   swagger-ui:

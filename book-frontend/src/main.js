@@ -15,9 +15,14 @@ const app = createApp(App)
 const pinia = createPinia()
 const userStore = useUserStore(pinia)
 
-// 监听请求层派发的登录过期事件，统一清理客户端会话状态
+// 监听请求层派发的登录过期事件，统一清理会话并在受保护页面跳转登录页
 window.addEventListener('auth-expired', () => {
   userStore.clearUserInfo()
+  const currentRoute = router.currentRoute.value
+  const requiresAuth = currentRoute.matched.some(record => record.meta?.requiresAuth)
+  if (requiresAuth && currentRoute.path !== '/login') {
+    router.replace({ path: '/login', query: { redirect: currentRoute.fullPath } })
+  }
 })
 
 app.use(pinia)

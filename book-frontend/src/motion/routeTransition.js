@@ -1,30 +1,13 @@
-import { nextTick, shallowRef } from 'vue'
+import { nextTick } from 'vue'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 // 路由入口不提前加载动画库。实例由对应模块在启用时注册。
 export const routeMotion = { lenis: null, refresh: null }
 
-// 同一本书可以出现在多个区域，来源只属于被选中的那一张。
-const activeCover = shallowRef(null)
-export function setActiveBookTransition(bookId, source = null) {
-  activeCover.value = bookId == null ? null : { id: String(bookId), source }
-}
-
-export function getActiveBookTransition(source = null) {
-  const cover = activeCover.value
-  return cover && cover.source === source ? cover.id : null
-}
-
-// 只在目标页初始化时读取，接口返回前沿用已经加载的封面，不阻塞路由。
-export function getTransitionCover(bookId) {
-  const cover = activeCover.value
-  return cover?.id === String(bookId) ? cover.src : null
-}
-
 /**
  * 在 Vue Router 上安装基于原生 View Transitions API 的路由转场
- * 转场结束后自动刷新 ScrollTrigger 并清理本次共享元素标记
+ * 转场结束后自动刷新 ScrollTrigger
  *
  * @param {import('vue-router').Router} router
  * @returns {() => void} 移除守卫函数
@@ -40,13 +23,11 @@ export function installRouteTransitions(router) {
     }
   }
 
-  const removeAfter = router.afterEach((to, from, failure) => {
-    if (failure && !finishPendingNav) activeCover.value = null
+  const removeAfter = router.afterEach(() => {
     settlePendingNav()
   })
 
   const removeError = router.onError(() => {
-    activeCover.value = null
     settlePendingNav()
   })
 
@@ -55,15 +36,7 @@ export function installRouteTransitions(router) {
     if (!from.matched.length || to.path === from.path ||
         typeof document === 'undefined' || !document.startViewTransition ||
         window.matchMedia?.(REDUCED_MOTION_QUERY).matches) {
-      activeCover.value = null
       return
-    }
-
-    const captured = activeCover.value
-    if (captured && captured.id === to.params.id && /^\d+$/.test(captured.id)) {
-      await nextTick()
-      const img = document.querySelector(`[data-cover-transition="book-cover-${captured.id}"] img`)
-      captured.src = img?.currentSrc || img?.src
     }
 
     return new Promise(resolveGuard => {
@@ -102,7 +75,6 @@ export function installRouteTransitions(router) {
           await nextTick()
         })
       } catch {
-        if (activeCover.value === captured) activeCover.value = null
         safeResolveGuard()
         return
       }
@@ -127,7 +99,6 @@ export function installRouteTransitions(router) {
           window.removeEventListener('wheel', skipOnWheel)
           safeResolveGuard()
           if (finishPendingNav === commit) settlePendingNav()
-          if (activeCover.value === captured) activeCover.value = null
           routeMotion.refresh?.()
         })
     })

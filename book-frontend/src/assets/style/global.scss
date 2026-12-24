@@ -5,9 +5,6 @@
 @use 'tokens' as *;
 @use 'animations';
 
-// 自定义字体由 public/fonts/source-han-sans/result.css 按 unicode-range 分片按需加载
-// 原始整包字体（7.71MB）不再直接打包进 dist，避免跨国首屏带宽阻塞
-
 // 重置基础样式
 * {
   margin: 0;
@@ -806,7 +803,7 @@ html[data-theme='dark'] .el-message--info .el-message__icon {
 
 // View Transitions 路由转场（仅当非主题切换时生效；主题切换自带 html[data-theme-transitioning]）
 // 根节点仅做纯透明度淡入淡出（不做 translateY 位移，避免固定顶栏与整页随转场上下抖动）；
-// 共享元素（如 book-cover-{id}）仍由 ::view-transition-group(*) 平滑过渡。
+// 共享元素仍由 ::view-transition-group(*) 平滑过渡。
 @supports (view-transition-name: none) {
   html:not([data-theme-transitioning]) {
     &::view-transition-group(root) {

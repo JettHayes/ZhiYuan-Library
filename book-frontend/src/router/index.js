@@ -17,6 +17,12 @@ const routes = [
         name: 'Login',
         component: () => import('@/views/frontend/Login.vue'),
         meta: { title: '登录', isPublic: true }
+      },
+      {
+        path: 'register',
+        name: 'Register',
+        component: () => import('@/views/frontend/Register.vue'),
+        meta: { title: '注册', isPublic: true }
       }
     ]
   },
@@ -38,12 +44,13 @@ const routes = [
     path: '/back',
     component: () => import('@/layouts/BackendLayout.vue'),
     redirect: '/back/dashboard',
+    meta: { requiresAuth: true },
     children: [
       {
         path: 'dashboard',
         name: 'Dashboard',
         component: () => import('@/views/backend/Dashboard.vue'),
-        meta: { title: '控制台', requiresAuth: false }
+        meta: { title: '控制台', requiresAuth: true }
       }
     ]
   },

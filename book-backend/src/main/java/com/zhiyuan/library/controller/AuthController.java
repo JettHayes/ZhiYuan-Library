@@ -1,6 +1,7 @@
 package com.zhiyuan.library.controller;
 
 import com.zhiyuan.library.DTO.UserLoginDTO;
+import com.zhiyuan.library.DTO.UserRegisterDTO;
 import com.zhiyuan.library.VO.UserVO;
 import com.zhiyuan.library.common.Result;
 import com.zhiyuan.library.entity.User;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 认证控制器：提供脚手架最小登录、当前用户查询与登出吊销接口。
+ * 认证控制器：提供脚手架注册、登录、当前用户查询与登出吊销接口。
  */
 @Tag(name = "基础认证接口")
 @RestController
@@ -27,6 +28,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     @Resource
     private AuthService authService;
+
+    /**
+     * 普通用户注册接口。
+     */
+    @Operation(summary = "用户注册")
+    @PostMapping("/register")
+    public Result<UserVO> register(@RequestBody @Valid UserRegisterDTO dto) {
+        return Result.success(authService.register(dto));
+    }
 
     /**
      * 用户名密码登录接口。

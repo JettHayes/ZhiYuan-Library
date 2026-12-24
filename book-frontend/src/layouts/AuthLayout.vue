@@ -71,7 +71,7 @@
 
     <main class="auth-main">
       <div class="auth-stage">
-        <aside ref="brandRef" class="auth-brand">
+        <aside class="auth-brand">
           <div class="auth-brand__glow" aria-hidden="true" />
           <div class="auth-brand__aurora" aria-hidden="true" />
           <div ref="brandPulseRef" class="auth-brand__pulse" aria-hidden="true" />
@@ -99,66 +99,22 @@
               </p>
             </div>
 
-            <div class="auth-books" aria-hidden="true">
-              <div ref="book1Ref" class="auth-book-slot auth-book-slot--1">
-                <div ref="bookFloat1Ref" class="auth-book-float">
-                  <div ref="bookCard1Ref" class="auth-book auth-book--1">
-                    <span class="auth-book__spine" />
-                    <span class="auth-book__tag">馆藏精选</span>
-                    <span class="auth-book__title">人文与经典</span>
-                    <span class="auth-book__lines">
-                      <i />
-                      <i />
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div ref="book2Ref" class="auth-book-slot auth-book-slot--2">
-                <div ref="bookFloat2Ref" class="auth-book-float">
-                  <div ref="bookCard2Ref" class="auth-book auth-book--2">
-                    <span class="auth-book__spine" />
-                    <span class="auth-book__tag">数据洞察</span>
-                    <span class="auth-book__title">知源年鉴</span>
-                    <span class="auth-book__lines">
-                      <i />
-                      <i />
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div ref="book3Ref" class="auth-book-slot auth-book-slot--3">
-                <div ref="bookFloat3Ref" class="auth-book-float">
-                  <div ref="bookCard3Ref" class="auth-book auth-book--3">
-                    <span class="auth-book__spine" />
-                    <span class="auth-book__tag">AI 伴读</span>
-                    <span class="auth-book__title">深度问答</span>
-                    <span class="auth-book__lines">
-                      <i />
-                      <i />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             <ul class="auth-brand__capabilities" aria-label="系统核心能力">
               <li class="auth-brand__capability">
-                <BookOpen :size="15" aria-hidden="true" />
-                <span>海量馆藏检索</span>
+                <ShieldCheck :size="15" aria-hidden="true" />
+                <span>JWT 鉴权</span>
               </li>
               <li class="auth-brand__capability">
-                <Sparkles :size="15" aria-hidden="true" />
-                <span>智能阅读推荐</span>
+                <UserPlus :size="15" aria-hidden="true" />
+                <span>注册登录</span>
               </li>
               <li class="auth-brand__capability">
-                <BarChart3 :size="15" aria-hidden="true" />
-                <span>借阅数据分析</span>
+                <Palette :size="15" aria-hidden="true" />
+                <span>明暗主题</span>
               </li>
               <li class="auth-brand__capability">
-                <Bot :size="15" aria-hidden="true" />
-                <span>AI 深度伴读</span>
+                <Smartphone :size="15" aria-hidden="true" />
+                <span>响应式布局</span>
               </li>
             </ul>
           </div>
@@ -190,31 +146,20 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowLeft, Monitor, Sun, Moon, BookOpen, Sparkles, BarChart3, Bot } from 'lucide-vue-next'
+import { ArrowLeft, Monitor, Sun, Moon, ShieldCheck, UserPlus, Palette, Smartphone } from 'lucide-vue-next'
 import { useThemeStore } from '@/store/theme'
 import ThemeSwitcher from '@/components/layout/ThemeSwitcher.vue'
 import { gsap } from '@/motion/gsap'
 import { useMotionContext } from '@/motion/useMotionContext'
-import { bindMouseParallax } from '@/motion/useParallax'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 
 const currentRoute = useRoute()
 const themeStore = useThemeStore()
 
 const layoutRef = ref(null)
-const brandRef = ref(null)
 const brandPulseRef = ref(null)
 const spotlightRef = ref(null)
 const ambientCanvasRef = ref(null)
-const book1Ref = ref(null)
-const book2Ref = ref(null)
-const book3Ref = ref(null)
-const bookFloat1Ref = ref(null)
-const bookFloat2Ref = ref(null)
-const bookFloat3Ref = ref(null)
-const bookCard1Ref = ref(null)
-const bookCard2Ref = ref(null)
-const bookCard3Ref = ref(null)
 
 // 左侧品牌卡内细微星尘微粒（错落位置与时长，纯 GPU transform/opacity）
 const STARDUST_MOTES = Object.freeze([
@@ -236,39 +181,7 @@ useMotionContext(layoutRef, ({ isMobile, reduce }) => {
 
   const cleanups = []
 
-  // 1) 三本书封错落入场
-  const books = [book1Ref.value, book2Ref.value, book3Ref.value].filter(Boolean)
-  if (books.length) {
-    gsap.from(books, {
-      y: 22,
-      opacity: 0,
-      duration: 0.75,
-      stagger: 0.1,
-      ease: 'expo.out',
-      clearProps: 'y,opacity'
-    })
-  }
-
-  // 2) 书册错落相位失重漂浮（挂在中间层 .auth-book-float，与鼠标视差及基础倾角互不冲突）
-  const floatSpecs = [
-    { el: bookFloat1Ref.value, y: -7, rotation: -1.4, duration: 4.3, delay: 0.1 },
-    { el: bookFloat2Ref.value, y: -9, rotation: 1.2, duration: 4.9, delay: 0.55 },
-    { el: bookFloat3Ref.value, y: -6, rotation: 1.5, duration: 5.4, delay: 1.0 }
-  ]
-  floatSpecs.forEach(({ el, y, rotation, duration, delay }) => {
-    if (!el) return
-    gsap.to(el, {
-      y,
-      rotation,
-      duration,
-      delay,
-      ease: 'sine.inOut',
-      repeat: -1,
-      yoyo: true
-    })
-  })
-
-  // 3) 全屏知识星轨微粒动画（Canvas 2D，全屏流动 + 邻近连线 + 品牌四芒星点缀 + 鼠标轻柔交互）
+  // 1) 全屏星轨微粒动画（Canvas 2D，全屏流动 + 邻近连线 + 四芒星点缀 + 鼠标轻柔交互）
   const canvasEl = ambientCanvasRef.value
   if (canvasEl && typeof window !== 'undefined') {
     const ctx = canvasEl.getContext('2d')
@@ -465,21 +378,8 @@ useMotionContext(layoutRef, ({ isMobile, reduce }) => {
     }
   }
 
-  // 4) 桌面端：左侧书封鼠标视差 + 整页外围晴空柔和追光
+  // 2) 桌面端：整页外围晴空柔和追光
   if (!isMobile) {
-    if (brandRef.value) {
-      const cleanupParallax = bindMouseParallax(
-        brandRef.value,
-        [
-          { el: book1Ref.value, depth: 0.7 },
-          { el: book2Ref.value, depth: 1 },
-          { el: book3Ref.value, depth: 0.55 }
-        ],
-        { maxOffset: 18 }
-      )
-      if (cleanupParallax) cleanups.push(cleanupParallax)
-    }
-
     const layoutEl = layoutRef.value
     const spotEl = spotlightRef.value
     const isFinePointer = typeof window !== 'undefined' &&
@@ -522,7 +422,7 @@ useMotionContext(layoutRef, ({ isMobile, reduce }) => {
   }
 })
 
-// 登录 / 注册 / 找回密码切换时的左侧微交互彩蛋（书封轻盈律动 + 光晕轻亮）
+// 登录 / 注册切换时的左侧微交互光晕脉冲
 const playRouteSwitchAccent = () => {
   if (isReducedMotion()) return
 
@@ -545,25 +445,6 @@ const playRouteSwitchAccent = () => {
             ease: 'power2.inOut'
           })
         }
-      }
-    )
-  }
-
-  const cards = [bookCard1Ref.value, bookCard2Ref.value, bookCard3Ref.value].filter(Boolean)
-  if (cards.length) {
-    gsap.fromTo(
-      cards,
-      { y: 0, scale: 1 },
-      {
-        y: -9,
-        scale: 1.035,
-        duration: 0.24,
-        stagger: 0.055,
-        ease: 'power2.out',
-        yoyo: true,
-        repeat: 1,
-        overwrite: 'auto',
-        clearProps: 'y,scale'
       }
     )
   }
@@ -1135,128 +1016,6 @@ const onFormEnter = (el, done) => {
 
   @include up($bp-lg) {
     max-width: 30ch;
-  }
-}
-
-.auth-books {
-  display: none;
-
-  @include up($bp-lg) {
-    display: block;
-    position: relative;
-    width: 100%;
-    height: 230px;
-    margin: $space-xs 0;
-  }
-}
-
-.auth-book-slot {
-  position: absolute;
-  will-change: transform;
-
-  &--1 {
-    top: 18px;
-    left: 4%;
-    z-index: 2;
-  }
-
-  &--2 {
-    top: 4px;
-    left: 50%;
-    margin-left: -62px;
-    z-index: 3;
-  }
-
-  &--3 {
-    bottom: 10px;
-    right: 4%;
-    z-index: 1;
-  }
-}
-
-.auth-book-float {
-  will-change: transform;
-}
-
-.auth-book {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px 14px 16px 20px;
-  border-radius: 6px 12px 12px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 18px 36px rgba(10, 22, 60, 0.22);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #ffffff;
-
-  &--1 {
-    width: 118px;
-    height: 168px;
-    transform: rotate(-10deg);
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.28), rgba(186, 230, 253, 0.1));
-  }
-
-  &--2 {
-    width: 128px;
-    height: 184px;
-    transform: rotate(3deg);
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.34), rgba(129, 140, 248, 0.14));
-  }
-
-  &--3 {
-    width: 112px;
-    height: 158px;
-    transform: rotate(12deg);
-    background: linear-gradient(155deg, rgba(186, 230, 253, 0.24), rgba(255, 255, 255, 0.08));
-  }
-}
-
-.auth-book__spine {
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 10px;
-  width: 2px;
-  border-radius: $radius-full;
-  background: rgba(255, 255, 255, 0.45);
-}
-
-.auth-book__tag {
-  font-family: var(--font-numeric);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.auth-book__title {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.04em;
-}
-
-.auth-book__lines {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-
-  i {
-    display: block;
-    height: 2px;
-    border-radius: $radius-full;
-    background: rgba(255, 255, 255, 0.42);
-
-    &:first-child {
-      width: 72%;
-    }
-
-    &:last-child {
-      width: 44%;
-    }
   }
 }
 

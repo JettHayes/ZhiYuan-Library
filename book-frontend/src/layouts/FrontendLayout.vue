@@ -57,8 +57,12 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const handleLogout = async () => {
-  await userStore.logout()
-  toast.success('已退出登录')
+  try {
+    await userStore.logout()
+    toast.success('已退出登录')
+  } catch {
+    // 错误提示已由请求层展示
+  }
 }
 
 onMounted(() => startLenis())

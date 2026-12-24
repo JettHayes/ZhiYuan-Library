@@ -43,46 +43,45 @@
             stroke-width="2"
             stroke-linecap="round"
           />
-          <!-- 展开的极简书本 -->
-          <path
-            d="M34 42C34 38.6863 36.6863 36 40 36H62C66.4183 36 70 39.5817 70 44V84C70 80.6863 67.3137 78 64 78H40C36.6863 78 34 75.3137 34 72V42Z"
+          <!-- 极简中性卡片图形 -->
+          <rect
+            x="34"
+            y="34"
+            width="72"
+            height="48"
+            rx="10"
             fill="var(--color-bg-card)"
             stroke="var(--color-primary)"
             stroke-opacity="0.45"
             stroke-width="2"
-            stroke-linejoin="round"
           />
           <path
-            d="M106 42C106 38.6863 103.314 36 100 36H78C73.5817 36 70 39.5817 70 44V84C70 80.6863 72.6863 78 76 78H100C103.314 78 106 75.3137 106 72V42Z"
-            fill="var(--color-bg-card)"
+            d="M34 48H106"
             stroke="var(--color-primary)"
-            stroke-opacity="0.45"
-            stroke-width="2"
-            stroke-linejoin="round"
-          />
-          <!-- 书页排版微线 -->
-          <path
-            d="M44 50H60M44 58H57M44 66H53"
-            stroke="var(--color-text-tertiary)"
-            stroke-opacity="0.55"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-          <path
-            d="M80 50H96M80 58H93"
-            stroke="var(--color-text-tertiary)"
-            stroke-opacity="0.55"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-          <!-- 书签高亮 -->
-          <path
-            d="M88 36V51L92 48L96 51V36"
-            fill="var(--color-accent)"
-            fill-opacity="0.32"
-            stroke="var(--color-primary)"
+            stroke-opacity="0.24"
             stroke-width="1.6"
-            stroke-linejoin="round"
+          />
+          <circle cx="44" cy="41" r="2.2" fill="var(--color-primary)" fill-opacity="0.55" />
+          <circle cx="52" cy="41" r="2.2" fill="var(--color-accent)" fill-opacity="0.65" />
+          <!-- 内容占位微线 -->
+          <path
+            d="M46 59H78M46 68H66"
+            stroke="var(--color-text-tertiary)"
+            stroke-opacity="0.55"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <rect
+            x="84"
+            y="56"
+            width="12"
+            height="14"
+            rx="4"
+            fill="var(--color-accent)"
+            fill-opacity="0.28"
+            stroke="var(--color-primary)"
+            stroke-opacity="0.55"
+            stroke-width="1.5"
           />
           <!-- 底部柔和投影线 -->
           <ellipse

@@ -33,7 +33,7 @@
       <!-- 右侧：文字 + 操作 -->
       <section class="nf__content" aria-labelledby="nf-heading">
         <div class="nf__meta">
-          <span class="nf__meta-tag">「知源」智慧图书馆</span>
+          <span class="nf__meta-tag">ZhiYuan-Library</span>
           <span class="nf__meta-sep">/</span>
           <span class="nf__meta-path">页面丢失</span>
         </div>

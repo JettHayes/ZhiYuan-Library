@@ -2,9 +2,13 @@ package com.zhiyuan.library.util;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTDecodeException;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.zhiyuan.library.common.ResultCode;
 import com.zhiyuan.library.constant.UserStatusConstant;
 import com.zhiyuan.library.entity.User;
+import com.zhiyuan.library.exception.ServiceException;
 import com.zhiyuan.library.mapper.UserMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
@@ -99,23 +103,46 @@ public class JwtTokenUtils {
         if (token == null || token.isBlank() || staticUserMapper == null) {
             return null;
         }
+        DecodedJWT decoded;
         try {
-            DecodedJWT decoded = JWT.decode(token);
-            String jti = decoded.getId();
-            if (jti != null && staticRedis != null && Boolean.TRUE.equals(staticRedis.hasKey(BLACKLIST_PREFIX + jti))) {
+            decoded = JWT.decode(token);
+        } catch (JWTDecodeException e) {
+            return null;
+        }
+
+        String jti = decoded.getId();
+        if (jti != null && staticRedis != null) {
+            boolean blacklisted;
+            try {
+                blacklisted = Boolean.TRUE.equals(staticRedis.hasKey(BLACKLIST_PREFIX + jti));
+            } catch (Exception e) {
+                log.error("校验 JWT 黑名单失败: jti={}", jti, e);
+                throw new ServiceException(ResultCode.SYSTEM_ERROR.getCode(), "认证服务暂时不可用");
+            }
+            if (blacklisted) {
                 return null;
             }
-            if (decoded.getAudience() == null || decoded.getAudience().isEmpty()) {
-                return null;
-            }
-            long userId = Long.parseLong(decoded.getAudience().get(0));
-            User user = staticUserMapper.selectById(userId);
-            if (user == null || !UserStatusConstant.ENABLED.equals(user.getStatus())) {
-                return null;
-            }
+        }
+
+        if (decoded.getAudience() == null || decoded.getAudience().isEmpty()) {
+            return null;
+        }
+        long userId;
+        try {
+            userId = Long.parseLong(decoded.getAudience().get(0));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+
+        User user = staticUserMapper.selectById(userId);
+        if (user == null || !UserStatusConstant.ENABLED.equals(user.getStatus())) {
+            return null;
+        }
+
+        try {
             JWT.require(Algorithm.HMAC256(buildSigningKey(user.getPassword()))).build().verify(token);
             return user;
-        } catch (Exception e) {
+        } catch (JWTVerificationException e) {
             return null;
         }
     }
@@ -136,25 +163,37 @@ public class JwtTokenUtils {
 
     /** 登出时将当前 token 的 jti 写入 Redis 黑名单直至自然过期 */
     public static void revokeCurrentToken(HttpServletRequest request) {
-        if (request == null || staticRedis == null) {
+        if (request == null) {
             return;
         }
         String token = request.getHeader("token");
         if (token == null || token.isBlank()) {
             return;
         }
+        DecodedJWT decoded;
         try {
-            DecodedJWT decoded = JWT.decode(token);
-            String jti = decoded.getId();
-            Date expiresAt = decoded.getExpiresAt();
-            if (jti != null && expiresAt != null) {
-                long remainSec = (expiresAt.getTime() - System.currentTimeMillis()) / 1000;
-                if (remainSec > 0) {
+            decoded = JWT.decode(token);
+        } catch (JWTDecodeException e) {
+            return;
+        }
+
+        String jti = decoded.getId();
+        Date expiresAt = decoded.getExpiresAt();
+        if (jti != null && expiresAt != null) {
+            long remainMs = expiresAt.getTime() - System.currentTimeMillis();
+            if (remainMs > 0) {
+                if (staticRedis == null) {
+                    log.error("写入 JWT 黑名单失败：Redis 客户端未初始化, jti={}", jti);
+                    throw new ServiceException(ResultCode.SYSTEM_ERROR.getCode(), "认证服务暂时不可用");
+                }
+                long remainSec = (remainMs + 999) / 1000;
+                try {
                     staticRedis.opsForValue().set(BLACKLIST_PREFIX + jti, "1", remainSec, TimeUnit.SECONDS);
+                } catch (Exception e) {
+                    log.error("写入 JWT 黑名单失败: jti={}", jti, e);
+                    throw new ServiceException(ResultCode.SYSTEM_ERROR.getCode(), "认证服务暂时不可用");
                 }
             }
-        } catch (Exception ignored) {
-            // 忽略非法令牌吊销异常
         }
     }
 }

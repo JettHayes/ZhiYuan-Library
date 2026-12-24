@@ -24,7 +24,7 @@ public class User {
     private String password;
     /** 显示名称 / 昵称 */
     private String name;
-    /** 角色类型（ADMIN / LIBRARIAN / USER） */
+    /** 角色类型（ADMIN / USER） */
     private String roleType;
     /** 联系邮箱 */
     private String email;

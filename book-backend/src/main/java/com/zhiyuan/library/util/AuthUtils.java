@@ -30,14 +30,4 @@ public final class AuthUtils {
             throw new ServiceException(ResultCode.FORBIDDEN.getCode(), ResultCode.FORBIDDEN.getMsg());
         }
     }
-
-    /** 要求当前用户为管理员或图书管理员（ADMIN / LIBRARIAN） */
-    public static void requireAdminOrLibrarian(User user) {
-        if (user == null) {
-            throw new ServiceException(ResultCode.UNAUTHORIZED.getCode(), ResultCode.UNAUTHORIZED.getMsg());
-        }
-        if (!RoleConstant.ADMIN.equals(user.getRoleType()) && !RoleConstant.LIBRARIAN.equals(user.getRoleType())) {
-            throw new ServiceException(ResultCode.FORBIDDEN.getCode(), ResultCode.FORBIDDEN.getMsg());
-        }
-    }
 }

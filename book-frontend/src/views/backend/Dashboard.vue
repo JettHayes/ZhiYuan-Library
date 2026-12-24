@@ -16,7 +16,7 @@
         <StatTile label="主题模式" :value="3" suffix="种" subtext="浅色 / 深色 / 跟随系统" :icon="Palette" />
       </BentoTile>
       <BentoTile surface="l0">
-        <StatTile label="示例接口" :value="4" suffix="个" subtext="health + auth 最小闭环" :icon="Code2" />
+        <StatTile label="示例接口" :value="5" suffix="个" subtext="health + auth 最小闭环" :icon="Code2" />
       </BentoTile>
     </BentoGrid>
 
@@ -27,14 +27,12 @@
       empty-description="请在此接入你的业务接口"
     >
       <template #table>
-        <el-table :data="sampleRows" style="width: 100%">
-          <el-table-column prop="module" label="预留模块" min-width="160" />
-          <el-table-column prop="backend" label="后端扩展位置" min-width="240" />
-          <el-table-column prop="frontend" label="前端扩展位置" min-width="240" />
-        </el-table>
+        <el-table-column prop="module" label="预留模块" min-width="160" />
+        <el-table-column prop="backend" label="后端扩展位置" min-width="240" />
+        <el-table-column prop="frontend" label="前端扩展位置" min-width="240" />
       </template>
 
-      <template #card="{ item }">
+      <template #card="{ row: item }">
         <div class="starter-row-card">
           <strong>{{ item.module }}</strong>
           <div>后端：{{ item.backend }}</div>
@@ -55,8 +53,8 @@ import BentoTile from '@/components/ui/BentoTile.vue'
 import StatTile from '@/components/ui/StatTile.vue'
 
 const sampleRows = [
-  { module: '业务模块示例（如馆藏目录）', backend: 'com.zhiyuan.library.controller / service / mapper', frontend: 'src/views/backend/ & src/views/frontend/' },
-  { module: '系统配置与缓存', backend: 'config/RedisConfig + @Cacheable', frontend: 'src/store/ & src/utils/request.js' },
+  { module: '业务模块示例', backend: 'com.zhiyuan.library.controller / service / mapper', frontend: 'src/views/backend/ & src/views/frontend/' },
+  { module: '安全与令牌黑名单', backend: 'config/SecurityConfig + util/JwtTokenUtils', frontend: 'src/store/ & src/utils/request.js' },
   { module: '主题与组件定制', backend: '—', frontend: 'src/assets/style/_tokens.scss & src/components/ui/' }
 ]
 </script>

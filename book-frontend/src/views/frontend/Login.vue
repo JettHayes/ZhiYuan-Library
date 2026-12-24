@@ -27,7 +27,7 @@
       </el-form-item>
 
       <div class="login-card__actions">
-        <GlassButton variant="primary" size="md" block :loading="submitting" @click="handleSubmit">
+        <GlassButton variant="primary" size="md" block native-type="submit" :loading="submitting">
           登录
         </GlassButton>
         <GlassButton variant="secondary" size="md" block @click="router.push('/')">
@@ -35,11 +35,16 @@
         </GlassButton>
       </div>
     </el-form>
+
+    <p class="login-card__footer">
+      还没有账号？
+      <router-link :to="registerLocation" class="login-card__link">立即注册</router-link>
+    </p>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import GlassButton from '@/components/ui/GlassButton.vue'
 import request from '@/utils/request'
@@ -55,6 +60,11 @@ const submitting = ref(false)
 const form = reactive({
   username: '',
   password: ''
+})
+
+const registerLocation = computed(() => {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+  return redirect ? { path: '/register', query: { redirect } } : '/register'
 })
 
 const rules = {
@@ -109,5 +119,22 @@ const handleSubmit = async () => {
   flex-direction: column;
   gap: 10px;
   margin-top: 8px;
+}
+
+.login-card__footer {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: $text-sm;
+  color: var(--color-text-secondary);
+}
+
+.login-card__link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 </style>

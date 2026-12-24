@@ -18,6 +18,7 @@ public class WebConfig implements WebMvcConfigurer {
     /** 匿名白名单路径：不经过 JWT 拦截器 */
     private static final String[] PUBLIC_PATHS = {
             "/api/health",
+            "/api/auth/register",
             "/api/auth/login",
             "/api/v3/api-docs/**",
             "/api/swagger-ui.html",
@@ -32,14 +33,11 @@ public class WebConfig implements WebMvcConfigurer {
     @Resource
     private JwtInterceptor jwtInterceptor;
 
-    /** 为业务 @RestController 自动添加 /api 统一前缀（排除文档框架内置控制器） */
+    /** 为业务 @RestController 自动添加 /api 统一前缀 */
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
         configurer.addPathPrefix(API_PREFIX, clazz -> clazz.isAnnotationPresent(RestController.class)
-                && !clazz.getPackage().getName().contains("springfox")
-                && !clazz.getPackage().getName().contains("springdoc")
-                && !clazz.getPackage().getName().contains("swagger")
-                && !clazz.getPackage().getName().contains("doc"));
+                && clazz.getPackageName().startsWith("com.zhiyuan.library"));
     }
 
     /** 按顺序注册请求日志拦截器与 JWT 鉴权拦截器 */

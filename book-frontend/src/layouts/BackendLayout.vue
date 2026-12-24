@@ -5,7 +5,7 @@
       <router-link to="/" class="backend-brand">
         <img src="/favicon.png" alt="" width="28" height="28">
         <div>
-          <div class="backend-brand__name">知源馆务</div>
+          <div class="backend-brand__name">知源控制台</div>
           <div class="backend-brand__sub">Starter Console</div>
         </div>
       </router-link>
@@ -28,8 +28,16 @@
         <div class="backend-topbar__title">{{ route.meta?.title || '控制台' }}</div>
         <div class="backend-topbar__actions">
           <ThemeSwitcher />
-          <GlassButton size="sm" variant="secondary" @click="router.push('/login')">
-            {{ userStore.isLoggedIn ? (userStore.userInfo.username || '已登录') : '登录页' }}
+          <template v-if="userStore.isLoggedIn">
+            <span class="backend-topbar__user">
+              {{ userStore.userInfo.name || userStore.userInfo.username || '已登录' }}
+            </span>
+            <GlassButton size="sm" variant="secondary" @click="handleLogout">
+              退出
+            </GlassButton>
+          </template>
+          <GlassButton v-else size="sm" variant="secondary" @click="router.push('/login')">
+            登录页
           </GlassButton>
         </div>
       </header>
@@ -42,15 +50,43 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Home, LayoutDashboard } from 'lucide-vue-next'
 import ThemeSwitcher from '@/components/layout/ThemeSwitcher.vue'
 import GlassButton from '@/components/ui/GlassButton.vue'
 import { useUserStore } from '@/store/user'
+import request from '@/utils/request'
+import toast from '@/utils/toast'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+
+const verifySession = async () => {
+  try {
+    const data = await request.get('/auth/current', null, { showDefaultMsg: false })
+    if (data && typeof data === 'object') {
+      userStore.setUserInfo(data)
+    }
+  } catch {
+    // 401 已由请求层触发 auth-expired 并跳转登录页；其余网络或服务异常由控制台静默记录
+  }
+}
+
+const handleLogout = async () => {
+  try {
+    await userStore.logout()
+    toast.success('已退出登录')
+    router.replace('/login')
+  } catch {
+    // 退出失败提示已由请求层展示
+  }
+}
+
+onMounted(() => {
+  verifySession()
+})
 </script>
 
 <style lang="scss" scoped>
@@ -156,6 +192,16 @@ const userStore = useUserStore()
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.backend-topbar__user {
+  font-size: $text-sm;
+  color: var(--color-text-secondary);
+  display: none;
+
+  @include up($bp-sm) {
+    display: inline;
+  }
 }
 
 .backend-shell__content {

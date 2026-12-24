@@ -1,6 +1,6 @@
 import { ElMessage } from 'element-plus'
 
-const AUTH_PATHS = new Set(['/login', '/register', '/forget'])
+const AUTH_PATHS = new Set(['/login', '/register'])
 
 /** 后台和登录页贴近顶部；前台避开悬浮导航或移动顶栏 */
 export function resolveToastOffset(
