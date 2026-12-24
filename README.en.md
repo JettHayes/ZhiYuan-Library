@@ -19,14 +19,14 @@
 </p>
 
 <p align="center">
-  <a href="#features">Highlights</a> &nbsp;·&nbsp; <a href="#structure">Structure</a> &nbsp;·&nbsp; <a href="#quickstart">Quick Start</a> &nbsp;·&nbsp; <a href="#license">License</a>
+  <a href="#features">Highlights</a> &nbsp;·&nbsp; <a href="#quickstart">Quick Start</a> &nbsp;·&nbsp; <a href="#license">License</a>
 </p>
 
 ---
 
 **ZhiYuan-Library** is a clean, runnable full-stack starter template built with **Spring Boot 3.5** and **Vue 3.5 + Vite 8**.
 
-All domain-specific business code has been stripped out, leaving a modular engineering foundation, authentication skeleton, and liquid-glass design system ready for rapid secondary development.
+All domain-specific business code has been stripped out, leaving a modular engineering foundation, complete registration/login and JWT auth loop, and a light/dark liquid-glass design system ready for secondary development.
 
 <a id="features"></a>
 
@@ -35,42 +35,10 @@ All domain-specific business code has been stripped out, leaving a modular engin
 | Layer | What's Included |
 | --- | --- |
 | Backend Shell (`book-backend`) | Spring Boot 3.5, MyBatis-Plus pagination, Redis token blacklist (`StringRedisTemplate`), Spring Security (BCrypt & CORS), JWT interceptor, global `/api` prefix, unified `Result<T>` & exception handling, and Knife4j / OpenAPI 3 |
-| Minimal Starter Endpoints | `GET /api/health` readiness check, `/api/auth/{register,login,current,logout}` auth flow, and `user` table DDL with a built-in default admin account |
-| Frontend Shell (`book-frontend`) | Vue 3.5, Vite 8 chunk splitting, ESLint 9, Pinia, Vue Router 4 (View Transitions, protected `/back` guard & automatic login redirect on token expiry), wrapped Axios client, and unified toast utilities |
-| Design & Motion System | Light/dark/system design tokens, `@wxperia/liquid-glass-vue` glass UI primitives, reusable admin page scaffolding (`AdminPage`, `AdminDataView`, `ResultChip`), GSAP + Lenis helpers, and a styled 404 page |
+| Minimal Starter Endpoints | `GET /api/health` readiness check, `/api/auth/{register,login,current,logout}` auth endpoints, and `user` table DDL (seeded with default admin `admin` / `admin123`) |
+| Frontend Shell (`book-frontend`) | Vue 3.5, Vite 8 chunk splitting, ESLint 9, Pinia, Vue Router 4 (View Transitions, protected admin route guard & automatic redirect on token expiry), wrapped Axios client, and unified toast utilities |
+| Design & Motion System | Light/dark/system design tokens, `@wxperia/liquid-glass-vue` glass UI primitives, frontend/backend/auth layout shells, GSAP + Lenis helpers, and a styled 404 page |
 | Clean Config Templates | Commented `application.yml`, `application-local.example.yml`, and env-driven `application-prod.example.yml` with zero bundled secrets |
-
-<a id="structure"></a>
-
-## 📁 Project Structure
-
-```text
-ZhiYuan-Library/
-├── README.md                              # Default Chinese README
-├── README.en.md                           # English README
-├── LICENSE                                # CC BY-NC-SA 4.0 License
-├── docs/banner.png                        # Project hero banner
-├── book-backend/                          # Spring Boot 3.5 starter (com.zhiyuan.library)
-│   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/zhiyuan/library/      # Common wrapper, exceptions, config, JWT utils & auth/health APIs
-│       └── resources/
-│           ├── application.yml
-│           ├── application-local.example.yml
-│           ├── application-prod.example.yml
-│           └── sql/schema.sql             # Minimal user table DDL & built-in default admin account
-└── book-frontend/                         # Vue 3.5 + Vite 8 starter
-    ├── package.json
-    ├── vite.config.js
-    └── src/
-        ├── assets/style/                  # Light/dark design tokens & global styles
-        ├── components/                    # Liquid-glass UI primitives, admin shells & theme switcher
-        ├── composables/                   # Responsive breakpoint composable
-        ├── layouts/                       # Frontend, Backend & Auth layout shells
-        ├── motion/                        # GSAP, Lenis & View Transitions utilities
-        ├── router/ & store/ & utils/      # Router guard, Pinia stores, Axios & toast helpers
-        └── views/                         # Home, Login, Register, Dashboard & 404 starter pages
-```
 
 <a id="quickstart"></a>
 
@@ -81,7 +49,8 @@ Prerequisites: **JDK 17+**, **Maven 3.8+**, **Node.js 22.12+ LTS**, **MySQL 8.x*
 ### 1) Backend
 
 ```bash
-# 1. Import base schema and default admin account: book-backend/src/main/resources/sql/schema.sql
+# 1. Import base schema and default admin (admin / admin123; change before production):
+#    book-backend/src/main/resources/sql/schema.sql
 # 2. Copy local config template and fill in MySQL / Redis / JWT settings
 cp book-backend/src/main/resources/application-local.example.yml \
    book-backend/src/main/resources/application-local.yml
@@ -100,13 +69,6 @@ npm run dev       # Dev server (default http://localhost:5173 with /api proxy)
 npm run lint      # ESLint check
 npm run build     # Production build -> dist/
 ```
-
-### 3) Registration & Authentication Flow
-
-1. Visit `/register` to create a standard account (`POST /api/auth/register`: trimmed username 3–50 chars, password 6–64 chars and ≤ 72 UTF-8 bytes, role fixed to `USER`). On success, the app redirects to `/login`.
-2. Sign in at `/login` with your new account (or the built-in admin account `admin` / `admin123` seeded by `schema.sql`; change this password before deploying to production) to obtain a 2-hour JWT token.
-3. Navigate to `/back/dashboard` to open the admin console. `BackendLayout` verifies the active session via `GET /api/auth/current` on mount, and expired/invalid tokens redirect back to `/login` with the `redirect` query preserved.
-4. Clicking Logout calls `POST /api/auth/logout` and stores the token's `jti` in the Redis blacklist until its natural expiration, rejecting subsequent requests made with the revoked token.
 
 <a id="license"></a>
 
